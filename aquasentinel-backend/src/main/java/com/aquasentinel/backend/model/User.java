@@ -11,30 +11,28 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
     @NotBlank(message = "Username is required")
+    @Column(unique = true, nullable = false)
     private String username;
 
-    @Column(nullable = false)
     @NotBlank(message = "Password is required")
+    @Column(nullable = false)
     private String password;
 
-    @Column(name = "games_played")
-    private int gamesPlayed = 0;
+    // Virtual Identity Role: Distinguishes "PLAYER" vs "ADMIN"
+    @Column(nullable = false)
+    private String role = "PLAYER";
 
-    @Column(name = "highest_score")
     private int highestScore = 0;
-
-    @Column(name = "best_combo")
+    private int gamesPlayed = 0;
     private int bestCombo = 0;
+
+    @Column(nullable = false, columnDefinition = "integer default 1")
+    private int rankLevel = 1;
 
     public User() {}
 
-    public User(String username, String password) {
-        this.username = username;
-        this.password = password;
-    }
-
+    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -44,12 +42,18 @@ public class User {
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
 
-    public int getGamesPlayed() { return gamesPlayed; }
-    public void setGamesPlayed(int gamesPlayed) { this.gamesPlayed = gamesPlayed; }
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
 
     public int getHighestScore() { return highestScore; }
     public void setHighestScore(int highestScore) { this.highestScore = highestScore; }
 
+    public int getGamesPlayed() { return gamesPlayed; }
+    public void setGamesPlayed(int gamesPlayed) { this.gamesPlayed = gamesPlayed; }
+
     public int getBestCombo() { return bestCombo; }
     public void setBestCombo(int bestCombo) { this.bestCombo = bestCombo; }
+
+    public int getRankLevel() { return rankLevel; }
+    public void setRankLevel(int rankLevel) { this.rankLevel = rankLevel; }
 }

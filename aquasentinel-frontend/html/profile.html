@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <title>Aqua Sentinel - Commander Profile</title>
-    <!-- Importing your exact game fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -131,13 +130,15 @@
         .profile-actions {
             margin-top: 30px;
             display: flex;
-            gap: 15px;
+            flex-wrap: wrap;
+            gap: 12px;
             justify-content: center;
         }
 
-        .btn-primary, .btn-danger {
+        .btn-primary, .btn-secondary, .btn-danger {
             flex: 1;
-            padding: 12px 24px;
+            min-width: 150px;
+            padding: 12px 18px;
             border-radius: 8px;
             font-family: 'Orbitron', sans-serif;
             font-weight: bold;
@@ -145,7 +146,7 @@
             text-transform: uppercase;
             letter-spacing: 1.5px;
             transition: all 0.3s ease;
-            font-size: 13px;
+            font-size: 12px;
         }
 
         .btn-primary {
@@ -159,6 +160,16 @@
             background: rgba(0, 229, 255, 0.25);
             border-color: #00e5ff;
             box-shadow: 0 0 20px rgba(0, 229, 255, 0.7);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 229, 255, 0.1);
+            color: #00e5ff;
+            border: 1px solid rgba(0, 229, 255, 0.45);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 229, 255, 0.22);
         }
 
         .btn-danger {
@@ -182,7 +193,7 @@
     <div class="profile-grid">
         <div class="profile-card">
             <span class="card-label">Callsign</span>
-            <div class="stat-value" id="profile-username">Shazmina</div>
+            <div class="stat-value" id="profile-username">---</div>
         </div>
         <div class="profile-card">
             <span class="card-label">Highest Score</span>
@@ -200,17 +211,19 @@
 
     <div class="achievements-section">
         <h3>Achievements</h3>
-        <div class="achievement-badge">💎 First Win</div>
-        <div class="achievement-badge">💎 3 Games</div>
-        <div class="achievement-badge">💎 Combo x5</div>
+        <div class="achievement-badge" id="badge-first-win">💎 First Win</div>
+        <div class="achievement-badge" id="badge-three-games">💎 3 Games</div>
+        <div class="achievement-badge" id="badge-combo">💎 Combo x5</div>
     </div>
 
     <div class="profile-actions">
+        <button onclick="window.location.href='../index.html'" class="btn-secondary">Command Hub</button>
         <button onclick="window.location.href='settings.html'" class="btn-primary">Account Settings</button>
         <button onclick="logout()" class="btn-danger">Log Out</button>
     </div>
 </div>
 
+<script src="../js/cookies.js"></script>
 <script src="../js/profile.js"></script>
 </body>
 </html>

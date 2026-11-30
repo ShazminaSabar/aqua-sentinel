@@ -1,6 +1,6 @@
 /*
   Aqua Sentinel - Tactical Deep-Sea Command Center UI
-  Immersive military HUD, scanlines, and radar aesthetics.
+  Immersive military HUD, volumetric light rays, scanlines, and radar aesthetics.
 */
 
 * {
@@ -15,11 +15,12 @@ body, html {
     height: 100%;
     overflow: hidden;
     background-color: #020b18;
+    color: #ffffff;
 }
 
-/* Deep Sea Canvas */
+/* Deep Sea Canvas (Full Viewport Behind Floating HUD) */
 #gameCanvas {
-    position: absolute;
+    position: fixed;
     inset: 0;
     z-index: 1;
     display: block;
@@ -27,12 +28,15 @@ body, html {
     height: 100vh;
 }
 
-/* Tactical Overlay & Scanlines */
+/* Tactical Overlay, Sonar Grid & Scanlines */
 .tactical-overlay {
     position: fixed;
     inset: 0;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
-    background-size: 100% 4px, 6px 100%;
+    background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 4px, 60px 60px, 60px 60px;
     pointer-events: none;
     z-index: 2;
 }
@@ -40,17 +44,17 @@ body, html {
 .vignette {
     position: fixed;
     inset: 0;
-    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.85);
+    box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.88);
     pointer-events: none;
     z-index: 3;
 }
 
-/* Ocean Background & Gradient */
+/* Ocean Background & Volumetric Light Rays */
 .ocean-bg {
     position: fixed;
     inset: 0;
     z-index: 0;
-    background: radial-gradient(circle at 50% 25%, #0f3d59 0%, #061c30 55%, #010814 100%);
+    background: radial-gradient(circle at 50% 20%, #0f3d59 0%, #061c30 55%, #010814 100%);
     overflow: hidden;
 }
 
@@ -89,38 +93,90 @@ body, html {
     100% { transform: translateY(-110vh) scale(1.3); opacity: 0; }
 }
 
-/* TOP TACTICAL HUD */
+/* TOP FLOATING TACTICAL HUD */
 .game-hud-top {
     position: fixed;
-    top: 20px;
+    top: 18px;
     left: 20px;
     right: 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     z-index: 10;
+    gap: 12px;
+}
+
+.hud-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .hud-box, .hud-pill {
-    background: rgba(8, 28, 50, 0.9);
-    border: 1px solid rgba(0, 229, 255, 0.4);
-    border-radius: 10px;
-    padding: 10px 20px;
+    background: linear-gradient(145deg, rgba(8, 28, 50, 0.88), rgba(3, 14, 28, 0.92));
+    border: 1px solid rgba(0, 229, 255, 0.42);
+    border-radius: 12px;
+    padding: 10px 18px;
     display: flex;
     align-items: center;
     gap: 14px;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(0, 229, 255, 0.1);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), inset 0 0 14px rgba(0, 229, 255, 0.12);
 }
 
-.hud-pill { flex-direction: column; align-items: center; gap: 4px; padding: 8px 24px; }
-.hud-label-sm { font-size: 11px; color: #8ab4f8; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
-.hud-val { font-size: 18px; color: #00e5ff; font-weight: 700; text-shadow: 0 0 10px rgba(0, 229, 255, 0.7); }
+.hud-pill {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 20px;
+    min-width: 96px;
+}
+
+.hud-stat-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hud-label-sm {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    color: #8ab4f8;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.hud-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    color: #00e5ff;
+    font-weight: 800;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+}
+
+.hud-val-combo {
+    color: #00ffaa;
+    text-shadow: 0 0 10px rgba(0, 255, 170, 0.7);
+}
+
+.badge-role {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: rgba(0, 255, 170, 0.14);
+    border: 1px solid #00ffaa;
+    color: #00ffaa;
+    box-shadow: 0 0 10px rgba(0, 255, 170, 0.25);
+}
 
 .health-bar-bg {
-    width: 160px;
+    width: 135px;
     height: 8px;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.12);
     border-radius: 4px;
     overflow: hidden;
     border: 1px solid rgba(0, 229, 255, 0.3);
@@ -128,58 +184,16 @@ body, html {
 
 .health-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #2ecc71, #00ffaa);
+    width: 100%;
+    background: linear-gradient(90deg, #ff4d6d, #00ffaa);
     box-shadow: 0 0 8px rgba(0, 255, 170, 0.8);
     transition: width 0.3s ease;
 }
 
-.btn-pause {
-    background: rgba(8, 28, 50, 0.9);
-    border: 1px solid rgba(0, 229, 255, 0.5);
-    border-radius: 10px;
-    width: 44px;
-    height: 44px;
-    color: #00e5ff;
-    font-size: 18px;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transition: all 0.2s;
-}
-
-.btn-pause:hover { background: #00e5ff; color: #020b18; box-shadow: 0 0 15px rgba(0, 229, 255, 0.8); }
-
-/* BOTTOM DOCKS */
-.game-dock {
-    position: fixed;
-    bottom: 25px;
-    background: rgba(8, 28, 50, 0.9);
-    border: 1px solid rgba(0, 229, 255, 0.4);
-    border-radius: 12px;
-    padding: 14px 22px;
-    z-index: 10;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-}
-
-.left-dock { left: 25px; }
-.right-dock { right: 25px; width: 190px; }
-
-.dock-content {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 6px;
-}
-
-.torpedo-icon { font-size: 20px; transform: rotate(-45deg); }
-.dock-val { font-size: 22px; font-weight: 700; color: #ffffff; text-shadow: 0 0 8px rgba(255,255,255,0.5); }
-
 .energy-bar-bg {
-    width: 100%;
+    width: 135px;
     height: 8px;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.12);
     border-radius: 4px;
     overflow: hidden;
     border: 1px solid rgba(0, 229, 255, 0.3);
@@ -188,28 +202,118 @@ body, html {
 .energy-bar-fill {
     height: 100%;
     width: 100%;
-    background: linear-gradient(90deg, #00b4d8, #00e5ff);
+    background: linear-gradient(90deg, #0077b6, #00e5ff);
     box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+    transition: width 0.2s ease;
+}
+
+.btn-pause {
+    background: rgba(8, 28, 50, 0.9);
+    border: 1px solid rgba(0, 255, 170, 0.55);
+    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    color: #00ffaa;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(12px);
+    transition: all 0.2s ease;
+}
+
+.btn-pause:hover {
+    background: #00ffaa;
+    color: #020b18;
+    box-shadow: 0 0 18px rgba(0, 255, 170, 0.8);
+}
+
+.btn-hud-action {
+    background: rgba(8, 28, 50, 0.9);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: #00e5ff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    transition: all 0.2s ease;
+}
+
+.btn-hud-action:hover {
+    background: #00e5ff;
+    color: #020b18;
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.8);
+}
+
+/* EXTERNAL MARINE API TELEMETRY & CONTROLS OVERLAYS */
+.marine-telemetry-card {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: linear-gradient(145deg, rgba(8, 28, 50, 0.88), rgba(3, 14, 28, 0.92));
+    border: 1px solid rgba(0, 255, 170, 0.45);
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 13px;
+    color: #bde0fe;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+
+.marine-telemetry-card strong {
+    color: #00ffaa;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.controls-bar-card {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(145deg, rgba(8, 28, 50, 0.88), rgba(3, 14, 28, 0.92));
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 13px;
+    color: #90e0ef;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
 }
 
 /* THREAT ALERT CARD */
 .threat-card {
     position: fixed;
-    top: 95px;
-    right: 25px;
-    width: 300px;
-    background: rgba(45, 12, 22, 0.92);
-    border: 1px solid #ff4d6d;
+    top: 92px;
+    right: 20px;
+    width: 310px;
+    background: rgba(45, 12, 22, 0.94);
+    border: 1.5px solid #ff4d6d;
     border-radius: 12px;
     padding: 16px;
     color: #ffffff;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-    z-index: 10;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    z-index: 25;
     display: none;
-    animation: slideIn 0.3s ease;
+    animation: slideIn 0.25s ease;
 }
 .threat-card.active { display: block; }
-.threat-header { color: #ff4d6d; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.threat-header {
+    font-family: 'Orbitron', sans-serif;
+    color: #ff4d6d;
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
 .threat-card p { font-size: 13px; color: #dcdde1; }
 
 @keyframes slideIn {
@@ -221,34 +325,52 @@ body, html {
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(2, 12, 28, 0.9);
-    backdrop-filter: blur(14px);
-    z-index: 100;
-    display: none;
-    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(1, 8, 16, 0.8);
+    backdrop-filter: blur(10px);
+    display: flex;
     align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
 }
-.modal-overlay.active { display: flex; }
 
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Success & Victory Outcome Card */
 .success-card {
     width: 440px;
-    background: #081c32;
+    max-width: 92vw;
+    background: linear-gradient(160deg, #0a2542, #051324);
     border: 2px solid #00ffaa;
     border-radius: 18px;
-    padding: 35px;
+    padding: 34px;
     text-align: center;
     color: #ffffff;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 255, 170, 0.2);
 }
 
-.success-check { font-size: 38px; color: #00ffaa; margin-bottom: 10px; }
-.success-title { font-size: 28px; font-weight: 700; color: #00ffaa; }
+.success-check { font-size: 38px; color: #00ffaa; margin-bottom: 8px; }
+.success-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #00ffaa;
+    margin-bottom: 6px;
+}
 .success-sub { font-size: 14px; color: #8ab4f8; margin-bottom: 20px; }
 
 .success-badge-box {
-    width: 100px;
-    height: 100px;
-    margin: 0 auto 20px;
+    width: 94px;
+    height: 94px;
+    margin: 0 auto 18px;
     background: #020b18;
     border: 2px solid #00e5ff;
     border-radius: 14px;
@@ -256,36 +378,115 @@ body, html {
     justify-content: center;
     align-items: center;
 }
-.mini-sub-icon { font-size: 45px; }
-.reward-text { font-size: 15px; color: #00ffaa; font-weight: 600; margin-bottom: 25px; }
+.mini-sub-icon { font-size: 42px; }
+.reward-text { font-size: 15px; color: #00ffaa; font-weight: 700; margin-bottom: 22px; }
 
 .btn-continue {
     width: 100%;
-    padding: 14px;
+    padding: 13px;
     background: #00ffaa;
     border: none;
     border-radius: 10px;
     color: #020b18;
-    font-size: 16px;
-    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
     cursor: pointer;
-    transition: background 0.2s;
+    margin-bottom: 10px;
+    transition: all 0.2s;
 }
-.btn-continue:hover { background: #00cc88; }
+.btn-continue:hover { background: #00cc88; box-shadow: 0 0 18px rgba(0, 255, 170, 0.5); }
 
+/* Danger Card (Target Still Approaching & Hull Breached) */
+.danger-card {
+    width: 440px;
+    max-width: 92vw;
+    background: linear-gradient(160deg, #2b0d19, #081c32);
+    border: 2px solid #ff4d6d;
+    border-radius: 18px;
+    padding: 34px;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(255, 77, 109, 0.25);
+}
+
+.danger-check { font-size: 38px; color: #ff4d6d; margin-bottom: 8px; }
+.danger-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #ff4d6d;
+    margin-bottom: 6px;
+}
+.danger-badge-box {
+    width: 94px;
+    height: 94px;
+    margin: 0 auto 18px;
+    background: #020b18;
+    border: 2px solid #ff4d6d;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.danger-text { font-size: 15px; color: #ff8fa3; font-weight: 700; margin-bottom: 22px; }
+
+.btn-danger-modal {
+    width: 100%;
+    padding: 13px;
+    background: #ff4d6d;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+}
+.btn-danger-modal:hover { background: #e03555; box-shadow: 0 0 18px rgba(255, 77, 109, 0.5); }
+
+.btn-outline-modal {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0, 229, 255, 0.12);
+    border: 1px solid #00e5ff;
+    border-radius: 10px;
+    color: #00e5ff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-outline-modal:hover { background: #00e5ff; color: #020b18; }
+
+/* Marc Conrad Fish API Modal Card */
 .modal-card {
     width: 460px;
-    background: #081c32;
+    max-width: 92vw;
+    background: linear-gradient(160deg, #0a2542, #041020);
     border: 2px solid #00e5ff;
     border-radius: 18px;
     padding: 30px;
     text-align: center;
     color: #ffffff;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(0, 229, 255, 0.25);
 }
 
-.modal-title { font-size: 18px; font-weight: 700; margin: 10px 0 5px; color: #ffffff; }
-.modal-sub { font-size: 13px; color: #8ab4f8; margin-bottom: 15px; }
+.modal-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 6px 0;
+    color: #00e5ff;
+}
+.modal-sub { font-size: 14px; color: #8ab4f8; margin-bottom: 16px; }
 
 .puzzle-screen {
     width: 100%;
@@ -296,89 +497,66 @@ body, html {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     padding: 10px;
 }
-.puzzle-screen img { max-width: 100%; max-height: 160px; border-radius: 6px; }
+.puzzle-screen img { max-width: 100%; max-height: 165px; border-radius: 6px; }
 
-.puzzle-form { display: flex; flex-direction: column; gap: 12px; }
-.puzzle-form input {
-    width: 100%;
-    padding: 12px;
-    background: #020b18;
-    border: 1px solid #00e5ff;
-    border-radius: 10px;
-    color: #ffffff;
-    text-align: center;
-    font-size: 18px;
-    outline: none;
+.digit-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 10px;
 }
-.btn-verify {
-    padding: 12px;
-    background: #00e5ff;
-    border: none;
-    border-radius: 10px;
-    color: #020b18;
+
+.digit-btn {
+    padding: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
     font-weight: 700;
+    background: rgba(0, 229, 255, 0.15);
+    border: 1px solid #00e5ff;
+    color: #ffffff;
+    border-radius: 6px;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
-.btn-verify:hover { background: #00b4d8; }
 
+.digit-btn:hover {
+    background: #00ffaa;
+    color: #020b18;
+}
 
 /* ================================================= */
-/* AQUA SENTINEL - PAUSE, SETTINGS & ACCOUNT MODALS  */
+/* AQUA SENTINEL - PAUSE & ACCOUNT SETTINGS MODALS   */
 /* ================================================= */
-
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(1, 8, 16, 0.75);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-}
-
-.modal-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
-}
 
 .menu-card {
-    background: linear-gradient(135deg, rgba(13, 33, 55, 0.95), rgba(7, 20, 35, 0.95));
-    border: 2px solid rgba(0, 229, 255, 0.35);
-    box-shadow: 0 0 35px rgba(0, 229, 255, 0.2), inset 0 0 20px rgba(0, 229, 255, 0.08);
+    background: linear-gradient(135deg, rgba(13, 33, 55, 0.96), rgba(7, 20, 35, 0.96));
+    border: 2px solid rgba(0, 229, 255, 0.4);
+    box-shadow: 0 0 35px rgba(0, 229, 255, 0.25), inset 0 0 20px rgba(0, 229, 255, 0.08);
     border-radius: 16px;
     padding: 35px;
     width: 440px;
     max-width: 90vw;
     text-align: center;
-    font-family: 'Rajdhani', sans-serif;
     color: #ffffff;
 }
 
 .menu-title {
     font-family: 'Orbitron', sans-serif;
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 900;
     color: #ffffff;
     letter-spacing: 2px;
-    margin-bottom: 25px;
+    margin-bottom: 24px;
     text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
 }
 
 .menu-actions {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
 }
 
 .btn-menu-action {
@@ -386,15 +564,15 @@ body, html {
     border: 1px solid rgba(0, 229, 255, 0.6);
     color: #ffffff;
     font-family: 'Rajdhani', sans-serif;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
-    padding: 14px 20px;
+    padding: 13px 20px;
     border-radius: 10px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     transition: all 0.25s ease;
     box-shadow: 0 4px 15px rgba(0, 119, 182, 0.3);
     text-transform: uppercase;
@@ -408,89 +586,28 @@ body, html {
     transform: translateY(-2px);
 }
 
-.menu-icon {
-    font-size: 16px;
+.btn-menu-abort {
+    background: rgba(255, 77, 109, 0.16);
+    border-color: #ff4d6d;
+    color: #ff8fa3;
+    box-shadow: none;
 }
 
-/* Settings Card Specifics */
-.settings-card {
-    width: 480px;
-    text-align: left;
-}
-
-.settings-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 22px;
+.btn-menu-abort:hover {
+    background: #ff4d6d;
+    border-color: #ff4d6d;
     color: #ffffff;
-    margin-bottom: 5px;
-}
-
-.settings-sub {
-    font-size: 14px;
-    color: #8ab4f8;
-    margin-bottom: 20px;
-}
-
-.settings-section {
-    margin-bottom: 18px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid rgba(0, 229, 255, 0.2);
 }
 
 .settings-label {
     font-family: 'Orbitron', sans-serif;
-    font-size: 13px;
+    font-size: 12px;
     color: #00e5ff;
     letter-spacing: 1px;
     margin-bottom: 8px;
     display: block;
 }
 
-.difficulty-group {
-    display: flex;
-    gap: 10px;
-}
-
-.btn-diff {
-    flex: 1;
-    background: rgba(10, 25, 45, 0.8);
-    border: 1px solid rgba(0, 229, 255, 0.3);
-    color: #a8f5ff;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-    padding: 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.btn-diff.active, .btn-diff:hover {
-    background: #0077b6;
-    border-color: #00e5ff;
-    color: #ffffff;
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
-}
-
-.settings-desc {
-    font-size: 13px;
-    color: #b0c4de;
-    line-height: 1.4;
-}
-
-.dual-actions {
-    flex-direction: row;
-    gap: 12px;
-}
-
-.btn-secondary-action {
-    flex: 1;
-}
-
-/* Account Settings Inputs */
 .account-group {
     text-align: left;
     margin-bottom: 16px;
@@ -501,13 +618,11 @@ body, html {
     background: rgba(5, 15, 28, 0.85);
     border: 1px solid rgba(0, 229, 255, 0.3);
     color: #ffffff;
-    padding: 12px 15px;
+    padding: 11px 14px;
     border-radius: 8px;
-    font-family: 'Rajdhani', sans-serif;
     font-size: 15px;
     margin-bottom: 10px;
     outline: none;
-    box-sizing: border-box;
 }
 
 .account-input:focus {
@@ -518,4 +633,99 @@ body, html {
 .separator-top {
     border-top: 1px solid rgba(0, 229, 255, 0.2);
     padding-top: 16px;
+}
+
+.status-feedback {
+    font-size: 14px;
+    color: #00ffaa;
+    min-height: 20px;
+    margin-bottom: 12px;
+}
+
+/* ================================================= */
+/* SYSTEM CALIBRATION ALIGNMENT OVERRIDES            */
+/* ================================================= */
+
+.calibration-wrapper {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    padding: 20px;
+}
+
+.calibration-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.calibration-header .status-badge {
+    margin-bottom: 12px;
+}
+
+.calibration-header .menu-title {
+    margin-bottom: 0;
+    font-size: 24px;
+}
+
+.settings-card .settings-section {
+    margin-bottom: 20px !important;
+    padding-bottom: 18px !important;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.2) !important;
+}
+
+.settings-card .settings-section:last-of-type {
+    margin-bottom: 12px !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+}
+
+.settings-card .settings-label {
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+.settings-row-inline {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.settings-row-inline .settings-label {
+    margin-bottom: 0 !important;
+}
+
+.settings-card .settings-desc {
+    text-align: left;
+    line-height: 1.5;
+}
+
+.sonar-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: #00e5ff;
+    cursor: pointer;
+}
+
+.settings-card .dual-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 14px;
+    margin-top: 22px;
+}
+
+.settings-card .btn-secondary-action {
+    flex: 1;
+    width: auto !important;
+}
+
+.settings-card .status-feedback {
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 0;
 }

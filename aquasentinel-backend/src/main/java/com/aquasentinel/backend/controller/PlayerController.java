@@ -11,15 +11,16 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "*")
 public class PlayerController {
 
+    // DEPENDENCY INJECTION (Low Coupling): Service is injected
     private final UserService userService;
 
     public PlayerController(UserService userService) {
         this.userService = userService;
     }
 
+    // Delegates business logic to the service layer (High Cohesion)
     @GetMapping("/leaderboard")
     public List<User> getLeaderboard() {
         return userService.getLeaderboard();
@@ -59,5 +60,15 @@ public class PlayerController {
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+
+    // Admin-only endpoint enforcing role-based Virtual Identity via HTTP cookie
+    @DeleteMapping("/admin/reset-scores")
+    public ResponseEntity<?> resetAllScores(@CookieValue(name = "aqua_role", defaultValue = "PLAYER") String role) {
+        if (!"ADMIN".equals(role)) {
+            return ResponseEntity.status(403).body(Map.of("error", "Forbidden: ADMIN clearance required"));
+        }
+        userService.resetLeaderboard();
+        return ResponseEntity.ok(Map.of("message", "Global telemetry reset by Admin"));
     }
 }

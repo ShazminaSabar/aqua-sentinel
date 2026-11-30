@@ -1,3 +1,4 @@
+
 package com.aquasentinel.backend.service;
 
 import com.aquasentinel.backend.model.User;
@@ -21,16 +22,19 @@ public class UserService {
 
     public User registerUser(User user) {
         if (userRepository.findByUsername(user.getUsername()).isPresent()) {
-            throw new RuntimeException("Username is already taken");
+            throw new RuntimeException("Callsign already registered in fleet");
         }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
+        if (user.getRole() == null || user.getRole().isBlank()) {
+            user.setRole("PLAYER");
+        }
         return userRepository.save(user);
     }
 
     public Optional<User> loginUser(String username, String rawPassword) {
-        Optional<User> user = userRepository.findByUsername(username);
-        if (user.isPresent() && passwordEncoder.matches(rawPassword, user.get().getPassword())) {
-            return user;
+        Optional<User> userOpt = userRepository.findByUsername(username);
+        if (userOpt.isPresent() && passwordEncoder.matches(rawPassword, userOpt.get().getPassword())) {
+            return userOpt;
         }
         return Optional.empty();
     }
@@ -40,20 +44,22 @@ public class UserService {
     }
 
     public User saveGameResult(String username, int score, int combo) {
-        // Automatically finds the active user or creates them if logged in via a dynamic session
-        User user = userRepository.findByUsername(username)
-                .orElseGet(() -> {
-                    User newUser = new User(username, passwordEncoder.encode("defaultPassword123"));
-                    return userRepository.save(newUser);
-                });
+        User user = userRepository.findByUsername(username).orElseGet(() -> {
+            User newUser = new User();
+            newUser.setUsername(username);
+            newUser.setPassword(passwordEncoder.encode("default_session_pass"));
+            newUser.setRole("PLAYER");
+            return userRepository.save(newUser);
+        });
 
-        user.setGamesPlayed(user.getGamesPlayed() + 1);
         if (score > user.getHighestScore()) {
             user.setHighestScore(score);
         }
         if (combo > user.getBestCombo()) {
             user.setBestCombo(combo);
         }
+        user.setGamesPlayed(user.getGamesPlayed() + 1);
+        user.setRankLevel(1 + (user.getHighestScore() / 500));
 
         return userRepository.save(user);
     }
@@ -78,5 +84,16 @@ public class UserService {
         }
 
         return userRepository.save(user);
+    }
+
+    public void resetLeaderboard() {
+        List<User> allUsers = userRepository.findAll();
+        for (User u : allUsers) {
+            u.setHighestScore(0);
+            u.setBestCombo(0);
+            u.setGamesPlayed(0);
+            u.setRankLevel(1);
+        }
+        userRepository.saveAll(allUsers);
     }
 }

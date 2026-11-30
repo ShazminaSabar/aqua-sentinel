@@ -425,3 +425,135 @@ body {
     background: linear-gradient(135deg, #00bfff, #48cae4);
     box-shadow: 0 0 18px rgba(0, 229, 255, 0.6);
 }
+
+/* ================================================= */
+/* SYSTEM CALIBRATION (settings.html) CONTROLS       */
+/* ================================================= */
+
+/* Audio Sonar FX Row & Custom Toggle Switch */
+.setting-row,
+.calibration-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(2, 12, 26, 0.75);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 18px 0;
+    color: #e0f7fa;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.setting-row input[type="checkbox"],
+.calibration-row input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 46px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.setting-row input[type="checkbox"]::before,
+.calibration-row input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #8ab4f8;
+    transition: all 0.25s ease;
+}
+
+.setting-row input[type="checkbox"]:checked,
+.calibration-row input[type="checkbox"]:checked {
+    background: rgba(0, 255, 170, 0.25);
+    border-color: #00ffaa;
+    box-shadow: 0 0 12px rgba(0, 255, 170, 0.4);
+}
+
+.setting-row input[type="checkbox"]:checked::before,
+.calibration-row input[type="checkbox"]:checked::before {
+    transform: translateX(21px);
+    background: #00ffaa;
+}
+
+/* Tactical Difficulty Selector Buttons (Easy / Normal / Hard) */
+.difficulty-group,
+.difficulty-buttons,
+.diff-options {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0 20px;
+}
+
+.difficulty-group button,
+.difficulty-buttons button,
+.diff-options button,
+.diff-btn,
+.btn-diff {
+    flex: 1;
+    padding: 11px 14px;
+    background: rgba(3, 18, 36, 0.85);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    border-radius: 8px;
+    color: #90e0ef;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.difficulty-group button:hover,
+.difficulty-buttons button:hover,
+.diff-options button:hover,
+.diff-btn:hover,
+.btn-diff:hover,
+.diff-btn.active,
+.btn-diff.active {
+    background: linear-gradient(90deg, #0077b6, #00b4d8);
+    border-color: #00e5ff;
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+}
+
+/* Mission Protocols Briefing Box */
+.protocol-box,
+.mission-protocols {
+    background: rgba(2, 12, 26, 0.7);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-left: 3px solid #00e5ff;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 10px 0 22px;
+    color: #bde0fe;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* Differentiate Secondary BACK Button from Primary SAVE Button */
+.btn-back,
+.btn-secondary {
+    background: rgba(0, 229, 255, 0.1) !important;
+    border: 1px solid rgba(0, 229, 255, 0.5) !important;
+    color: #00e5ff !important;
+    box-shadow: none !important;
+}
+
+.btn-back:hover,
+.btn-secondary:hover {
+    background: rgba(0, 229, 255, 0.22) !important;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.4) !important;
+}
