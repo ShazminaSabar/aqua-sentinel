@@ -1,7 +1,8 @@
 /**
  * Cookie-based Virtual Identity Helper
- * Stores and retrieves session state in browser HTTP Cookies instead of localStorage.
+ * Stores and retrieves session state in browser HTTP Cookies.
  */
+
 function setCookie(name, value, days = 1) {
     const expires = new Date(Date.now() + days * 864e5).toUTCString();
     document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;

@@ -19,7 +19,7 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    // Virtual Identity Role: Distinguishes "PLAYER" vs "ADMIN"
+    // Virtual Identity Role: "PLAYER" vs "ADMIN"
     @Column(nullable = false)
     private String role = "PLAYER";
 
