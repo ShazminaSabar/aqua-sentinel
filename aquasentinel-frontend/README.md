@@ -2,6 +2,7 @@
 
 **Module:** CIS045-3 Distributed Service Architectures  
 **Institution:** University of Bedfordshire  
+**GitHub Repository:** https://github.com/ShazminaSabar/aqua-sentinel.git
 **Project Type:** Full-Stack Event-Driven Tactical Web Game
 
 ## Overview
