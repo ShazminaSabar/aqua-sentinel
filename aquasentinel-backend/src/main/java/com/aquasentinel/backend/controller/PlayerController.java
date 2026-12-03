@@ -42,7 +42,7 @@ public class PlayerController {
             int score = (int) payload.get("score");
             int combo = (int) payload.get("combo");
 
-            // Fixed: Calls saveGameResult to match your UserService implementation
+            // Fixed: Calls saveGameResult to match UserService implementation
             User updatedUser = userService.saveGameResult(username, score, combo);
             return ResponseEntity.ok(updatedUser);
         } catch (RuntimeException e) {
